@@ -1,3 +1,25 @@
+# LeetCode Solutions
+
+My Python LeetCode solutions, automatically synced from accepted submissions.
+
+## Structure
+
+- `Python/Easy/`
+- `Python/Medium/`
+- `Python/Hard/`
+
+## Automatic sync
+
+The GitHub Actions workflow runs daily and can also be started manually.
+
+Add these repository secrets:
+
+- `LEETCODE_USERNAME`
+- `LEETCODE_SESSION` (optional for public data, required for submission code access)
+- `LEETCODE_CSRFTOKEN` (required with `LEETCODE_SESSION`)
+
+`GITHUB_TOKEN` and `GITHUB_REPOSITORY` are supplied automatically by GitHub Actions.
+
 # daily_dsa
 
 
