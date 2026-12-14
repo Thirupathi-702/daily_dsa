@@ -20,15 +20,19 @@ class LeetCodeClient:
         self.http = requests.Session()
         self.http.headers.update(
             {
-                "User-Agent": "LeetCode-GitHub-Sync/1.0",
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
                 "Referer": "https://leetcode.com",
+                "Origin": "https://leetcode.com",
                 "Content-Type": "application/json",
+                "Accept": "application/json",
             }
         )
         if session:
-            self.http.cookies.set("LEETCODE_SESSION", session, domain="leetcode.com")
+            self.http.cookies.set("LEETCODE_SESSION", session, domain="leetcode.com", path="/")
         if csrf_token:
             self.http.headers["x-csrftoken"] = csrf_token
+            self.http.headers["X-CSRFToken"] = csrf_token
+            self.http.cookies.set("csrftoken", csrf_token, domain="leetcode.com", path="/")
 
     def _graphql(self, query: str, variables: dict[str, Any]) -> dict[str, Any]:
         response = self.http.post(
@@ -36,7 +40,15 @@ class LeetCodeClient:
             json={"query": query, "variables": variables},
             timeout=30,
         )
-        response.raise_for_status()
+        try:
+            response.raise_for_status()
+        except requests.exceptions.HTTPError as exc:
+            try:
+                body = response.json()
+            except requests.exceptions.JSONDecodeError:
+                body = response.text[:500]
+            raise RuntimeError(f"LeetCode GraphQL returned HTTP {response.status_code}: {body}") from exc
+
         payload = response.json()
         if payload.get("errors"):
             raise RuntimeError(payload["errors"][0].get("message", "LeetCode GraphQL error"))
@@ -77,7 +89,7 @@ class LeetCodeClient:
             raise RuntimeError(f"Could not find LeetCode question: {title_slug}")
         return question
 
-    def submission_code(self, submission_id: int) -> dict[str, Any]:
+    def submission_code(self, submission_id: int) -> dict[str, Any] | None:
         query = """
         query submissionDetails($submissionId: Int!) {
           submissionDetails(submissionId: $submissionId) {

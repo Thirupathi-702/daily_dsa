@@ -38,9 +38,14 @@ def main() -> None:
         submission_id = int(submission["id"])
         title_slug = submission["titleSlug"]
         question = leetcode.question_details(title_slug)
-        details = leetcode.submission_code(submission_id)
 
-        if details["lang"] != "python3":
+        try:
+            details = leetcode.submission_code(submission_id)
+        except RuntimeError as exc:
+            print(f"Skipping submission {submission_id}: {exc}")
+            continue
+
+        if not details or details.get("lang") != "python3":
             continue
 
         question_id = str(question["questionFrontendId"])
