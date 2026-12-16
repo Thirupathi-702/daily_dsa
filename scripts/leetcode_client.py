@@ -96,7 +96,7 @@ class LeetCodeClient:
             code
             runtime
             memory
-            lang
+            lang { name }
             timestamp
           }
         }

@@ -45,7 +45,10 @@ def main() -> None:
             print(f"Skipping submission {submission_id}: {exc}")
             continue
 
-        if not details or details.get("lang") != "python3":
+        language = details.get("lang") if details else None
+        if isinstance(language, dict):
+            language = language.get("name")
+        if language != "python3":
             continue
 
         question_id = str(question["questionFrontendId"])
